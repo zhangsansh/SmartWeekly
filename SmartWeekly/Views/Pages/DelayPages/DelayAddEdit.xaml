@@ -1,0 +1,52 @@
+﻿<Window
+    x:Class="SmartWeekly.Views.Pages.DelayPages.DelayAddEdit"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:local="clr-namespace:SmartWeekly.Views.Pages.DelayPages"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:SmartWeekly.ViewModels.Pages.DelayPages"
+    Title="{Binding WindowTitle}"
+    Width="500"
+    Height="450"
+    d:DataContext="{d:DesignInstance Type=vm:DelayAddEditViewModel}"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+    <StackPanel
+        Width="300"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center">
+        <hc:Row>
+            <hc:Col
+                Height="40"
+                HorizontalAlignment="Right"
+                Span="12">
+                <Label
+                    Margin="0,0,10,0"
+                    VerticalAlignment="Center"
+                    Content="类型名称：" />
+            </hc:Col>
+            <hc:Col Span="12">
+                <TextBox
+                    Width="150"
+                    VerticalAlignment="Center"
+                    Text="{Binding Model.TodoTypeName}" />
+            </hc:Col>
+        </hc:Row>
+        <hc:Row>
+            <hc:Col
+                Height="40"
+                HorizontalAlignment="Center"
+                Span="24">
+                <Button
+                    Margin="10,0,0,0"
+                    hc:IconElement.Geometry="{StaticResource SaveGeometry}"
+                    Command="{Binding SaveCommand}"
+                    Content="{Binding ButtonContent}"
+                    IsDefault="True"
+                    Style="{StaticResource ButtonPrimary}" />
+            </hc:Col>
+        </hc:Row>
+    </StackPanel>
+</Window>

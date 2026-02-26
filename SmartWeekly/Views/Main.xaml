@@ -1,0 +1,227 @@
+﻿<Window
+    x:Class="SmartWeekly.Views.Main"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="clr-namespace:SmartWeekly.Converts"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:hc="https://handyorg.github.io/handycontrol"
+    xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+    xmlns:local="clr-namespace:SmartWeekly.Views"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vm="clr-namespace:SmartWeekly.ViewModels"
+    Title="{Binding WindowTitle}"
+    Width="800"
+    Height="450"
+    d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+    WindowState="Maximized"
+    mc:Ignorable="d">
+
+    <Window.Resources>
+        <c:ObjectToEnumConverter1 x:Key="ObjectToEnumConverter1" />
+        <c:ObjectToEnumConverter2 x:Key="ObjectToEnumConverter2" />
+        <c:IntToEnumConverter1 x:Key="IntToEnumConverter1" />
+        <c:IntToEnumConverter2 x:Key="IntToEnumConverter2" />
+    </Window.Resources>
+
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Unloaded">
+            <i:InvokeCommandAction Command="{Binding UnloadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="60" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <Border />
+            <Image
+                Height="30"
+                Margin="10,0,0,0"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Source="/Assets/Images/logo.png" />
+
+            <Border Grid.Column="1" />
+            <WrapPanel
+                Grid.Column="1"
+                Margin="0,0,10,0"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center">
+                <TextBlock VerticalAlignment="Center" Text="当前用户：" />
+                <TextBlock VerticalAlignment="Center" Text="{Binding CurrentUser.UserName}" />
+                <Button
+                    Margin="10,0,0,0"
+                    VerticalAlignment="Center"
+                    hc:IconElement.Geometry="{StaticResource WindowRestoreGeometry}"
+                    Command="{Binding LogoutCommand}"
+                    Content="注销"
+                    Style="{StaticResource ButtonDanger}" />
+            </WrapPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="{Binding SlideWidth}" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <Button
+                    Width="40"
+                    Height="40"
+                    HorizontalAlignment="Left"
+                    HorizontalContentAlignment="Left"
+                    VerticalContentAlignment="Center"
+                    BorderThickness="0"
+                    Command="{Binding ToggleCommand}">
+                    <Button.Content>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            FontFamily="{StaticResource IconFont}"
+                            FontSize="16"
+                            Text="{Binding CollapsedIcon}" />
+                    </Button.Content>
+                </Button>
+
+                <ListBox BorderThickness="0" ItemsSource="{Binding ExpandableItems}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="BorderThickness" Value="0" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <StackPanel>
+                                <!--  折叠的结构  SlideWidth!=260显示  -->
+                                <Button
+                                    Width="40"
+                                    Height="40"
+                                    HorizontalAlignment="Left"
+                                    HorizontalContentAlignment="Left"
+                                    VerticalContentAlignment="Center"
+                                    BorderThickness="0"
+                                    Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                    CommandParameter="{Binding PagePath}"
+                                    Visibility="{Binding DataContext.SlideWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}, Converter={StaticResource IntToEnumConverter1}}">
+                                    <TextBlock
+                                        VerticalAlignment="Center"
+                                        FontFamily="{StaticResource IconFont}"
+                                        FontSize="16"
+                                        Text="{Binding Icon}" />
+                                </Button>
+
+                                <!--  展开的结构  SlideWidth=260显示  -->
+                                <StackPanel Visibility="{Binding DataContext.SlideWidth, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}, Converter={StaticResource IntToEnumConverter2}}">
+                                    <!--  没有子项结构  Content子项列表如果为null显示  -->
+                                    <Button
+                                        Height="40"
+                                        HorizontalAlignment="Stretch"
+                                        HorizontalContentAlignment="Left"
+                                        VerticalContentAlignment="Center"
+                                        BorderThickness="0"
+                                        Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                        CommandParameter="{Binding PagePath}"
+                                        Visibility="{Binding Content, Converter={StaticResource ObjectToEnumConverter1}}">
+                                        <Button.Content>
+                                            <WrapPanel>
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource IconFont}"
+                                                    FontSize="16"
+                                                    Text="{Binding Icon}" />
+                                                <TextBlock
+                                                    Margin="10,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{Binding Header}" />
+                                            </WrapPanel>
+                                        </Button.Content>
+                                    </Button>
+
+                                    <!--  有子项结构  -->
+                                    <Expander
+                                        HorizontalAlignment="Stretch"
+                                        VerticalAlignment="Center"
+                                        Background="White"
+                                        BorderThickness="0"
+                                        IsExpanded="{Binding IsExpanded}"
+                                        Visibility="{Binding Content, Converter={StaticResource ObjectToEnumConverter2}}">
+                                        <Expander.Header>
+                                            <WrapPanel VerticalAlignment="Center" ItemHeight="40">
+                                                <TextBlock
+                                                    VerticalAlignment="Center"
+                                                    FontFamily="{StaticResource IconFont}"
+                                                    FontSize="16"
+                                                    Text="{Binding Icon}" />
+                                                <TextBlock
+                                                    Margin="10,0,0,0"
+                                                    VerticalAlignment="Center"
+                                                    Text="{Binding Header}" />
+                                            </WrapPanel>
+                                        </Expander.Header>
+
+                                        <Expander.Content>
+                                            <ListBox BorderThickness="0" ItemsSource="{Binding Content}">
+                                                <ListBox.ItemContainerStyle>
+                                                    <Style TargetType="ListBoxItem">
+                                                        <Setter Property="Padding" Value="0" />
+                                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                        <Setter Property="BorderThickness" Value="0" />
+                                                    </Style>
+                                                </ListBox.ItemContainerStyle>
+                                                <ListBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button
+                                                            Height="40"
+                                                            HorizontalAlignment="Stretch"
+                                                            HorizontalContentAlignment="Left"
+                                                            VerticalContentAlignment="Center"
+                                                            BorderThickness="0"
+                                                            Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource Mode=FindAncestor, AncestorType=Window}}"
+                                                            CommandParameter="{Binding PagePath}">
+                                                            <Button.Content>
+                                                                <WrapPanel>
+                                                                    <TextBlock
+                                                                        Margin="10,0"
+                                                                        VerticalAlignment="Center"
+                                                                        FontFamily="{StaticResource IconFont}"
+                                                                        FontSize="16"
+                                                                        Text="{Binding Icon}" />
+                                                                    <TextBlock VerticalAlignment="Center" Text="{Binding Header}" />
+                                                                </WrapPanel>
+                                                            </Button.Content>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ListBox.ItemTemplate>
+                                            </ListBox>
+                                        </Expander.Content>
+                                    </Expander>
+                                </StackPanel>
+
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+
+            <Border
+                Grid.Column="1"
+                Margin="0,5,5,5"
+                Padding="10"
+                BorderBrush="{StaticResource BorderBrush}"
+                BorderThickness="1">
+                <ContentControl Content="{Binding Page}" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
